@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Yono 777 • History</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="bgLights" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="topbarInner">
+      <div class="brand">
+        <div class="logo">777</div>
+        <div>
+          <div class="brandTitle">Winner History</div>
+          <div class="brandSub">Confirmed results</div>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <a href="index.html" class="btn glass px-3 py-2 rounded-xl text-sm">Back</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6 pb-24">
+    <section class="panel">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="h1">History</h2>
+          <div class="text-sm opacity-80 mt-1">All confirmed winners (stored locally in this browser).</div>
+        </div>
+
+        <div class="flex gap-2">
+          <button id="btnExportCsv" class="btn glass px-3 py-2 rounded-xl text-sm">Export CSV</button>
+          <button id="btnCopyJson" class="btn glass px-3 py-2 rounded-xl text-sm">Copy JSON</button>
+          <button id="btnClearResults" class="btn danger px-3 py-2 rounded-xl text-sm">Clear</button>
+        </div>
+      </div>
+
+      <div id="resultsList" class="resultsGrid mt-4"></div>
+    </section>
+  </main>
+
+  <div class="ticker">
+    <div class="tickerInner">
+      <div id="tickerTrack" class="tickerTrack"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

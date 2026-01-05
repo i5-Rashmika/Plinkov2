@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Yono 777 • Plinko Board</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="style.css" />
+
+<!-- SheetJS for Excel (.xlsx) parsing -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.19.3/dist/xlsx.full.min.js"></script>
+</head>
+
+<body>
+  <!-- Live background lights layer -->
+  <div class="bgLights" aria-hidden="true"></div>
+
+  <!-- Opening Curtain Overlay -->
+  <div id="curtainOverlay" class="curtainOverlay">
+    <div class="curtainLeft"></div>
+    <div class="curtainRight"></div>
+    <div class="curtainCenter">
+      <div class="curtainTitle">YONO 777 PLINKO BOARD</div>
+      <div class="curtainSub">Live Drop Show</div>
+      <button id="btnSkipCurtain" class="btn glass px-4 py-2 rounded-xl text-sm mt-5">
+        Skip
+      </button>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbarInner">
+      <div class="brand">
+        <div class="logo">777</div>
+        <div>
+          <div class="brandTitle">Yono 777 Plinko Board</div>
+          <div class="brandSub">Offline Event Console</div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 items-center">
+        <a href="history.html" class="btn glass px-3 py-2 rounded-xl text-sm">History</a>
+        <button id="btnOpenSettings" class="btn glass px-3 py-2 rounded-xl text-sm">Settings</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 pb-28">
+    <!-- BOARD -->
+    <section class="boardShell">
+      <div class="boardFrame">
+        <div class="boardTitleRow">
+          <div class="boardName">Live Plinko Drop</div>
+          <div class="boardHint">Tip: Click the board or press START DROP</div>
+        </div>
+
+        <div class="boardInner aspect-[16/9]">
+          <canvas id="plinkoCanvas"></canvas>
+
+          <!-- HUD -->
+          <div id="hud" class="hud hidden">
+            <div class="hudRow">
+              <span class="hudLabel">Hits</span>
+              <b id="hudHits">0/10</b>
+            </div>
+            <div class="hudRow">
+              <span class="hudLabel">Min to land</span>
+              <b>5</b>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- UID ENTRY -->
+    <section class="panel mt-6">
+      <h2 class="h1">Participant UID Entry</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+        <div class="md:col-span-2">
+          <input id="uidInput" class="input" placeholder="Enter UID(s) separated by comma or new line" />
+        </div>
+
+        <div class="flex gap-2">
+          <button id="btnAddUid" class="btnPrimary px-4 py-2 rounded-xl flex-1">Add</button>
+          <button id="btnDrop" class="btnPrimary px-4 py-2 rounded-xl flex-1">START DROP</button>
+        </div>
+      </div>
+
+      <!-- Excel Upload -->
+      <div class="mt-4 flex flex-wrap items-center gap-2">
+        <input id="uidFile" type="file" class="fileInput" accept=".xlsx,.xls,.csv" />
+        <button id="btnImportUids" class="btn glass px-4 py-2 rounded-xl text-sm">Import UID File</button>
+        <span class="text-sm opacity-80">Next UID: <b id="nextUidText">—</b></span>
+      </div>
+
+      <!-- Speed -->
+      <div class="mt-4 flex flex-wrap items-center gap-2">
+        <div class="speedGroup">
+          <button class="speedBtn btn glass px-3 py-2 rounded-xl text-sm" data-speed="0.5">0.5×</button>
+          <button class="speedBtn btn glass px-3 py-2 rounded-xl text-sm speedActive" data-speed="1">1.0×</button>
+          <button class="speedBtn btn glass px-3 py-2 rounded-xl text-sm" data-speed="1.5">1.5×</button>
+          <button class="speedBtn btn glass px-3 py-2 rounded-xl text-sm" data-speed="2">2.0×</button>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <div class="text-sm opacity-80 mb-1">UID Queue</div>
+        <div id="uidList" class="uidList"></div>
+      </div>
+    </section>
+
+    <!-- QUOTA METER -->
+    <section class="panel mt-6">
+      <div class="quotaHeader">
+        <div>
+          <div class="h1">Prize Quota Meter</div>
+          <div class="text-sm opacity-80 mt-1">Decrements only when you click “Confirm & Next”.</div>
+        </div>
+      </div>
+      <div id="quotaGrid" class="quotaGrid mt-4"></div>
+    </section>
+
+  </main>
+
+  <!-- WINNER MODAL -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modalTop">
+        <div>
+          <div class="modalKicker">Winner</div>
+          <div class="modalTitle">Congratulations!</div>
+        </div>
+        <button id="btnCloseModal" class="btn glass px-3 py-2 rounded-xl text-sm">Close</button>
+      </div>
+
+      <div class="modalBody glass">
+        <div class="modalLabel">UID</div>
+        <div id="modalUid" class="modalUid">—</div>
+
+        <div class="modalLabel mt-4">Prize</div>
+        <div id="modalPrize" class="modalPrize">—</div>
+
+        <div class="text-xs opacity-80 mt-3">
+          Confirm saves to History + updates quota + ticker.
+        </div>
+      </div>
+
+      <div class="modalActions">
+        <button id="btnConfirmWinner" class="btnPrimary px-4 py-2 rounded-xl flex-1">Confirm & Next</button>
+        <button id="btnDropNext" class="btn glass px-4 py-2 rounded-xl flex-1">Drop Next</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsBackdrop" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modalTop">
+        <div>
+          <div class="modalKicker">Settings</div>
+          <div class="modalTitle">Adjust Winners per Prize</div>
+        </div>
+        <button id="btnCloseSettings" class="btn glass px-3 py-2 rounded-xl text-sm">Close</button>
+      </div>
+
+      <div class="modalBody glass">
+        <div class="text-sm opacity-85">
+          Set how many winners are allowed per prize (example: ₹1,000 = 1 winner or more). Saving will reset “Left” to the new totals.
+        </div>
+
+        <div id="settingsGrid" class="settingsGrid mt-4"></div>
+
+        <div class="mt-4 flex gap-2">
+          <button id="btnResetDefaults" class="btn glass px-4 py-2 rounded-xl text-sm">Reset Defaults</button>
+          <button id="btnSaveSettings" class="btnPrimary px-4 py-2 rounded-xl text-sm flex-1">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti -->
+  <canvas id="confettiCanvas" class="confettiCanvas hidden"></canvas>
+
+  <!-- Winner ticker -->
+  <div class="ticker">
+    <div class="tickerInner">
+      <div id="tickerTrack" class="tickerTrack"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
